@@ -15,6 +15,8 @@ def load_metrics(config: dict, results_dir: Path) -> pd.DataFrame:
     rows = []
     for checkpoint, checkpoint_config in config["checkpoints"].items():
         for mode in ("task", "bpc"):
+            if mode == "bpc" and not config.get("include_bpc", True):
+                continue
             path = results_dir / "raw" / checkpoint / mode / "euroeval_benchmark_results.jsonl"
             for result in BenchmarkResult.from_jsonl(path):
                 totals = result.results["total"]
@@ -96,7 +98,8 @@ def main() -> None:
     comparison.to_csv(results_dir / "checkpoint_comparison.csv")
 
     plot_progress(metrics, "task", "task_metrics.png", results_dir, config["title"])
-    plot_progress(metrics, "bpc", "bpc.png", results_dir, config["title"])
+    if config.get("include_bpc", True):
+        plot_progress(metrics, "bpc", "bpc.png", results_dir, config["title"])
 
 
 if __name__ == "__main__":

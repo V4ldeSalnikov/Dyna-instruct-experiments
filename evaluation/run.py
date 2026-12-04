@@ -9,13 +9,14 @@ from euroeval import Benchmarker
 from euroeval.enums import GenerativeType
 from huggingface_hub import snapshot_download
 
-EVALUATION_DIR = Path(__file__).parent
+EVALUATION_DIR = Path(__file__).resolve().parent
 TRAINING_DIR = EVALUATION_DIR.parent
 CUDA_BIN = next(
-    path.parent
-    for path in Path(sys.prefix).glob("lib/python*/site-packages/nvidia/cu*/bin/nvcc")
+    (path.parent for path in Path(sys.prefix).glob("lib/python*/site-packages/nvidia/cu*/bin/nvcc")),
+    None,
 )
-os.environ["PATH"] = f"{CUDA_BIN}:{os.environ['PATH']}"
+if CUDA_BIN is not None:
+    os.environ["PATH"] = f"{CUDA_BIN}{os.pathsep}{os.environ['PATH']}"
 os.environ["VLLM_USE_FLASHINFER_SAMPLER"] = "0"
 
 
@@ -60,7 +61,8 @@ def evaluate(checkpoint: str, config: dict) -> None:
         language=config["language"],
         num_iterations=config["num_iterations"],
         gpu_memory_utilization=config["gpu_memory_utilization"],
-        attention_backend=config["attention_backend"],
+        attention_backend=config.get("attention_backend"),
+        max_context_length=config.get("max_context_length"),
         cache_dir=str(EVALUATION_DIR / "cache"),
         save_results=True,
         raise_errors=True,
@@ -69,13 +71,15 @@ def evaluate(checkpoint: str, config: dict) -> None:
         (False, GenerativeType.INSTRUCTION_TUNED),
         (True, GenerativeType.BASE),
     ):
+        if use_bpc and not config.get("include_bpc", True):
+            continue
         mode_dir = output_dir / ("bpc" if use_bpc else "task")
         mode_dir.mkdir(parents=True, exist_ok=True)
         os.chdir(mode_dir)
-        for test_split in (False, True):
+        for split in config.get("splits", ["validation", "test"]):
             Benchmarker(**common).benchmark(
                 model=model,
-                evaluate_test_split=test_split,
+                evaluate_test_split=split == "test",
                 few_shot=True,
                 generative_type=model_type,
                 use_bits_per_character=use_bpc,

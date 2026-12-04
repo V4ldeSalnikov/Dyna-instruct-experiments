@@ -1,0 +1,27 @@
+language: fo
+title: Gemma 4 26B-A4B IT — DeepSeek Faroese LoRA
+results_dir: results/gemma4-faroese-deepseek
+num_iterations: 10
+gpu_memory_utilization: 0.85
+# Let vLLM select the backend for B200 and Gemma 4's 512-dimensional global heads.
+attention_backend: null
+max_context_length: 8192
+splits: [test]
+include_bpc: false
+
+datasets:
+  - fosent
+  - scala-fo
+  - fone
+  - foqa
+  - wikiann-fo
+  - multi-wiki-qa-fo
+  - gerlangmod-fo
+
+checkpoints:
+  before:
+    step: 0
+    model: cache/gemma-4-26B-A4B-it
+  after:
+    step: 2068
+    model: outputs/gemma4-faroese-deepseek-merged
