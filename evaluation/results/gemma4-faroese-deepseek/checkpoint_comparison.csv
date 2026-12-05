@@ -1,0 +1,8 @@
+mode,dataset,task,split,metric,after,before
+task,fone,named-entity-recognition,test,micro_f1_no_misc,83.00283675307598,83.2526386156341
+task,foqa,reading-comprehension,test,f1,70.89964003367427,72.90377349683646
+task,fosent,sentiment-classification,test,mcc,57.33308304933442,60.63561173087793
+task,gerlangmod-fo,grammatical-error-detection,test,micro_f1,17.730780940911348,20.712549958879407
+task,multi-wiki-qa-fo,reading-comprehension,test,f1,58.02964485073468,60.68736816017217
+task,scala-fo,linguistic-acceptability,test,mcc,20.736169072762152,27.111982175430725
+task,wikiann-fo,named-entity-recognition,test,micro_f1_no_misc,72.49247501615488,71.96186004024258
