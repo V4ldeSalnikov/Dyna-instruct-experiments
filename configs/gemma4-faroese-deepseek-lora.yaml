@@ -1,4 +1,4 @@
-# One B200. Only the new DeepSeek Faroese export; no previous Dyna-instruct mixture.
+# Three B200s with Accelerate DDP. Only the new DeepSeek Faroese export.
 # Download google/gemma-4-26B-A4B-it at the revision documented in README.md.
 model_name_or_path: cache/gemma-4-26B-A4B-it
 dtype: bfloat16
@@ -32,8 +32,10 @@ weight_decay: 0.01
 optim: adamw_torch
 
 per_device_train_batch_size: 2
-gradient_accumulation_steps: 8
+gradient_accumulation_steps: 3
 gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
 bf16: true
 tf32: true
 max_length: 2048

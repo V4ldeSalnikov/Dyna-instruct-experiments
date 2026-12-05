@@ -23,5 +23,5 @@ checkpoints:
     step: 0
     model: cache/gemma-4-26B-A4B-it
   after:
-    step: 2068
+    step: 1838
     model: outputs/gemma4-faroese-deepseek-merged
