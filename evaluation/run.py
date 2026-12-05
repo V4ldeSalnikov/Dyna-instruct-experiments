@@ -17,6 +17,17 @@ CUDA_BIN = next(
 )
 if CUDA_BIN is not None:
     os.environ["PATH"] = f"{CUDA_BIN}{os.pathsep}{os.environ['PATH']}"
+    # CUDA wheels use lib/ and versioned names; FlashInfer links with -lcudart/-lnvrtc.
+    cuda_lib = CUDA_BIN.parent / "lib"
+    for name in ("cudart", "nvrtc"):
+        library = next(cuda_lib.glob(f"lib{name}.so.*"), None)
+        link = cuda_lib / f"lib{name}.so"
+        if library is not None and not link.exists():
+            link.symlink_to(library.name)
+    os.environ["FLASHINFER_EXTRA_LDFLAGS"] = (
+        f"-L{cuda_lib} -Wl,-rpath,{cuda_lib} "
+        + os.environ.get("FLASHINFER_EXTRA_LDFLAGS", "")
+    )
 os.environ["VLLM_USE_FLASHINFER_SAMPLER"] = "0"
 
 
