@@ -1,0 +1,17 @@
+{# Text-only, non-thinking Gemma 4 SFT; keep the generation prefix inside the prompt. #}
+{{- bos_token -}}
+{%- for message in messages -%}
+    {%- if message['role'] == 'assistant' -%}
+        {{- '<|turn>model\n<|channel>thought\n<channel|>' -}}
+        {%- generation -%}
+            {{- message['content'] | trim + '<turn|>\n' -}}
+        {%- endgeneration -%}
+    {%- elif message['role'] in ['system', 'user'] -%}
+        {{- '<|turn>' + message['role'] + '\n' + message['content'] | trim + '<turn|>\n' -}}
+    {%- else -%}
+        {{- raise_exception('This training template supports text-only system/user/assistant messages.') -}}
+    {%- endif -%}
+{%- endfor -%}
+{%- if add_generation_prompt -%}
+    {{- '<|turn>model\n<|channel>thought\n<channel|>' -}}
+{%- endif -%}
