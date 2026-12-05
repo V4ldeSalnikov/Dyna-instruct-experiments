@@ -14,3 +14,10 @@ dependencies = [
 
 [tool.uv]
 package = false
+# Match the CUDA 13.0 runtime used by PyTorch when compiling vLLM kernels.
+constraint-dependencies = [
+  "nvidia-cuda-nvcc==13.0.88",
+  "nvidia-cuda-crt==13.0.88",
+  "nvidia-nvvm==13.0.88",
+  "nvidia-cuda-cccl==13.0.85",
+]
