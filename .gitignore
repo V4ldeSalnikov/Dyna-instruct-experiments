@@ -35,6 +35,7 @@ dist/
 outputs/
 checkpoints/
 cache/
+data/deepseek-faroese/
 .cache/
 .huggingface/
 wandb/
