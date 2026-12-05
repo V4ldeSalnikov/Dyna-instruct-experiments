@@ -5,7 +5,6 @@ dtype: bfloat16
 attn_implementation: sdpa
 chat_template_path: templates/gemma4-text.jinja
 model_init_kwargs:
-  use_cache: false
   experts_implementation: grouped_mm
 
 use_peft: true
